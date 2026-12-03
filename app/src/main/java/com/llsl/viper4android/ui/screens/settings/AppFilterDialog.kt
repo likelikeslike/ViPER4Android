@@ -17,8 +17,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,6 +39,7 @@ import com.llsl.viper4android.ui.components.DialogCard
 import com.llsl.viper4android.ui.components.DialogEmptyState
 import com.llsl.viper4android.ui.components.DialogList
 import com.llsl.viper4android.ui.components.DialogListItemRow
+import com.llsl.viper4android.ui.components.LabeledDropdown
 import com.llsl.viper4android.ui.components.RowDivider
 import com.llsl.viper4android.ui.components.ToggleRow
 import com.llsl.viper4android.ui.components.UiDimens
@@ -90,21 +89,20 @@ fun AppFilterDialog(
         },
         text = {
             Column {
-                PrimaryTabRow(
-                    selectedTabIndex = if (isIncludeMode) 1 else 0,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = UiDimens.Small),
-                ) {
-                    Tab(
-                        selected = !isIncludeMode,
-                        onClick = { onFilterModeChange(FILTER_MODE_EXCLUDE) },
-                        text = { Text(stringResource(R.string.filter_mode_exclude)) },
-                    )
-                    Tab(
-                        selected = isIncludeMode,
-                        onClick = { onFilterModeChange(FILTER_MODE_INCLUDE) },
-                        text = { Text(stringResource(R.string.filter_mode_include)) },
-                    )
-                }
+                val excludeLabel = stringResource(R.string.filter_mode_exclude)
+                val includeLabel = stringResource(R.string.filter_mode_include)
+                val modeOptions = listOf(excludeLabel, includeLabel)
+                LabeledDropdown(
+                    label = stringResource(R.string.label_mode),
+                    selectedValue = if (isIncludeMode) includeLabel else excludeLabel,
+                    options = modeOptions,
+                    onOptionSelected = { index, _ ->
+                        val nextMode = if (index == 1) FILTER_MODE_INCLUDE else FILTER_MODE_EXCLUDE
+                        if (nextMode != filterMode) {
+                            onFilterModeChange(nextMode)
+                        }
+                    },
+                )
 
                 Text(
                     text =
