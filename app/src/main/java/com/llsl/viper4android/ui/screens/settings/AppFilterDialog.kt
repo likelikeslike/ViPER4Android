@@ -33,25 +33,36 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.graphics.drawable.toBitmap
 import com.llsl.viper4android.R
+import com.llsl.viper4android.data.repository.ViperRepository.Companion.FILTER_MODE_EXCLUDE
+import com.llsl.viper4android.data.repository.ViperRepository.Companion.FILTER_MODE_INCLUDE
 import com.llsl.viper4android.ui.components.DialogCard
 import com.llsl.viper4android.ui.components.DialogEmptyState
 import com.llsl.viper4android.ui.components.DialogList
 import com.llsl.viper4android.ui.components.DialogListItemRow
+import com.llsl.viper4android.ui.components.LabeledDropdown
 import com.llsl.viper4android.ui.components.RowDivider
 import com.llsl.viper4android.ui.components.ToggleRow
 import com.llsl.viper4android.ui.components.UiDimens
 import com.llsl.viper4android.ui.screens.main.InstalledAppInfo
 
 @Composable
-fun ExcludedAppsDialog(
+fun AppFilterDialog(
+    filterMode: String,
+    onFilterModeChange: (String) -> Unit,
     excludedApps: Set<String>,
-    onToggle: (String, Boolean) -> Unit,
+    includedApps: Set<String>,
+    onToggleExcluded: (String, Boolean) -> Unit,
+    onToggleIncluded: (String, Boolean) -> Unit,
     loadInstalledApps: ((List<InstalledAppInfo>) -> Unit) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var installedApps by remember { mutableStateOf<List<InstalledAppInfo>?>(null) }
     var query by remember { mutableStateOf("") }
     var showSystemApps by remember { mutableStateOf(false) }
+
+    val isIncludeMode = filterMode == FILTER_MODE_INCLUDE
+    val activeSet = if (isIncludeMode) includedApps else excludedApps
+    val onToggle = if (isIncludeMode) onToggleIncluded else onToggleExcluded
 
     LaunchedEffect(Unit) {
         loadInstalledApps { installedApps = it }
@@ -67,7 +78,7 @@ fun ExcludedAppsDialog(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(stringResource(R.string.excluded_apps_title))
+                Text(stringResource(R.string.per_app_filter_title))
                 IconButton(onClick = onDismiss) {
                     Icon(
                         Icons.Default.Close,
@@ -78,6 +89,40 @@ fun ExcludedAppsDialog(
         },
         text = {
             Column {
+                val excludeLabel = stringResource(R.string.filter_mode_exclude)
+                val includeLabel = stringResource(R.string.filter_mode_include)
+                val modeOptions = listOf(excludeLabel, includeLabel)
+                LabeledDropdown(
+                    label = stringResource(R.string.label_mode),
+                    selectedValue = if (isIncludeMode) includeLabel else excludeLabel,
+                    options = modeOptions,
+                    onOptionSelected = { index, _ ->
+                        val nextMode = if (index == 1) FILTER_MODE_INCLUDE else FILTER_MODE_EXCLUDE
+                        if (nextMode != filterMode) {
+                            onFilterModeChange(nextMode)
+                        }
+                    },
+                )
+
+                Text(
+                    text =
+                        stringResource(
+                            if (isIncludeMode) {
+                                R.string.filter_mode_include_desc
+                            } else {
+                                R.string.filter_mode_exclude_desc
+                            },
+                        ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier =
+                        Modifier.padding(
+                            bottom = UiDimens.Medium,
+                            start = UiDimens.XSmall,
+                            end = UiDimens.XSmall,
+                        ),
+                )
+
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
@@ -93,7 +138,7 @@ fun ExcludedAppsDialog(
                     DialogEmptyState(text = stringResource(R.string.excluded_apps_loading))
                 } else {
                     val missing =
-                        excludedApps
+                        activeSet
                             .filter { pkg -> apps.none { it.packageName == pkg } }
                             .map { InstalledAppInfo(packageName = it, label = it, isSystemApp = false) }
                     val all = (apps + missing).sortedBy { it.label.lowercase() }
@@ -117,7 +162,7 @@ fun ExcludedAppsDialog(
                             itemsIndexed(filtered, key = { _, app -> app.packageName }) { index, app ->
                                 AppRow(
                                     app = app,
-                                    checked = app.packageName in excludedApps,
+                                    checked = app.packageName in activeSet,
                                     onToggle = { checked -> onToggle(app.packageName, checked) },
                                 )
                                 if (index != filtered.lastIndex) {
