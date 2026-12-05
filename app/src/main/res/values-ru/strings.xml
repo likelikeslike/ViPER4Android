@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">ViPER4Android</string>
     <string name="notification_channel_name">Обработка аудиопотока</string>
-    <string name="notification_channel_description">Показывать уведомление когда ViPER4Android обрабатывает аудиопоток</string>
+    <string name="notification_channel_description">Показывать уведомление, когда ViPER4Android обрабатывает аудиопоток</string>
     <string name="notification_title">ViPER4Android</string>
     <string name="notification_text">Обработка аудиопотока активна</string>
     <string name="notification_bulk_op_channel_name">Групповые операции</string>
@@ -31,7 +31,7 @@
     <string name="label_off">Выключено</string>
     <string name="label_preset">Пресет</string>
     <string name="label_custom">Пользовательский</string>
-    <string name="label_none">Фаил не выбран</string>
+    <string name="label_none">Файл не выбран</string>
     <string name="label_mild">Низкий</string>
     <string name="label_medium">Средний</string>
     <string name="label_strong">Высокий</string>
@@ -89,7 +89,7 @@
     <!-- Equalizer -->
     <string name="section_equalizer">Эквалайзер</string>
     <string name="label_eq_bands">Количество полос</string>
-    <string name="label_eq_n_bands">%d Полос(а)</string>
+    <string name="label_eq_n_bands">%d полос(а)</string>
 
     <!-- Dynamic EQ -->
     <string name="section_dynamic_eq">Динамический эквалайзер</string>
@@ -146,12 +146,12 @@
 
     <!-- Tube Simulator -->
     <string name="section_tube_simulator">Ламповый усилитель</string>
-    <string name="label_tube_model">Tube Model</string>
+    <string name="label_tube_model">Модель лампы</string>
     <string name="label_tube_model_12ax7">12AX7</string>
     <string name="label_tube_model_12au7">12AU7</string>
     <string name="label_tube_model_6n1p">6N1P</string>
-    <string name="label_tube_drive">Drive</string>
-    <string name="label_tube_mix">Wet/Dry Mix</string>
+    <string name="label_tube_drive">Перегруз</string>
+    <string name="label_tube_mix">Баланс эффекта</string>
 
     <!-- Psychoacoustic Bass -->
     <string name="section_psycho_bass">Психоакустический Bass</string>
@@ -249,7 +249,7 @@
     <string name="settings_excluded_apps_desc">Пропускать аудиосессии для выбранных приложений</string>
     <string name="settings_import_preset_desc">Импортирование файла профиля .json</string>
     <string name="settings_import_kernel_desc">Импортирование файла импульсного отклика .irs или .wav</string>
-    <string name="settings_import_vdc_desc">Импортирование файла профиля цифровой корекции .vdc</string>
+    <string name="settings_import_vdc_desc">Импортирование файла профиля цифровой коррекции .vdc</string>
     <string name="settings_driver_version">Версия драйвера</string>
     <string name="settings_driver_arch">Архитектура драйвера</string>
     <string name="settings_app_version">Версия приложения</string>
@@ -257,15 +257,15 @@
     <string name="import_failed">Импортирование неудачно</string>
 
     <!-- Per-App Filter -->
-    <string name="settings_per_app_filter">Per-app audio filtering</string>
-    <string name="settings_per_app_filter_desc">Configure app exclude or include rules</string>
-    <string name="per_app_filter_exclude_summary">Exclude mode · %1$d excluded</string>
-    <string name="per_app_filter_include_summary">Include mode · %1$d included</string>
-    <string name="per_app_filter_title">Per-App Audio Filtering</string>
-    <string name="filter_mode_exclude">Exclude</string>
-    <string name="filter_mode_include">Include</string>
-    <string name="filter_mode_exclude_desc">Audio effects are applied to all apps except those checked below.</string>
-    <string name="filter_mode_include_desc">Audio effects are applied ONLY to apps checked below.</string>
+    <string name="settings_per_app_filter">Фильтрация по приложениям</string>
+    <string name="settings_per_app_filter_desc">Настройка правил исключения или включения приложений</string>
+    <string name="per_app_filter_exclude_summary">Режим исключения · исключено: %1$d</string>
+    <string name="per_app_filter_include_summary">Режим включения · включено: %1$d</string>
+    <string name="per_app_filter_title">Фильтрация по приложениям</string>
+    <string name="filter_mode_exclude">Исключение</string>
+    <string name="filter_mode_include">Включение</string>
+    <string name="filter_mode_exclude_desc">Аудиоэффекты применяются ко всем приложениям, кроме отмеченных ниже.</string>
+    <string name="filter_mode_include_desc">Аудиоэффекты применяются ТОЛЬКО к приложениям, отмеченным ниже.</string>
     <string name="per_app_filter_search">Поиск приложений</string>
     <string name="per_app_filter_loading">Загрузка приложений\u2026</string>
     <string name="per_app_filter_show_system">Показывать системные приложения</string>
@@ -273,7 +273,7 @@
     <!-- Update -->
     <string name="update_checking">Проверка обновлений\u2026</string>
     <string name="update_check_failed">Ошибка проверки обновлений: %1$s</string>
-    <string name="update_up_to_date_title">Обновление не требуются</string>
+    <string name="update_up_to_date_title">Обновление не требуется</string>
     <string name="update_available_title">Доступно обновление</string>
     <string name="update_new_version">Новая версия: %1$s</string>
     <string name="update_latest_version">Последняя версия: %1$s</string>
@@ -334,7 +334,7 @@
     <string name="debug_filter_error">Ошибка</string>
     <string name="debug_filter_app">Приложение</string>
     <string name="debug_filter_driver">Драйвер</string>
-    <string name="delete_file_title">Удалить фаил</string>
+    <string name="delete_file_title">Удалить файл</string>
     <string name="delete_file_message">Удалить %1$s?</string>
 
     <!-- EQ presets -->
