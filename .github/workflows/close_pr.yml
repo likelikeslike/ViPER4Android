@@ -1,0 +1,44 @@
+name: Close PRs changing GitHub metadata
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - ".github/**"
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close pull request
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number,
+            });
+            const changedFiles = files
+              .map(file => file.filename)
+              .filter(filename => filename.startsWith(".github/"));
+            const guideUrl = `${context.payload.repository.html_url}/blob/${context.payload.repository.default_branch}/CONTRIBUTING.md`;
+
+            if (changedFiles.length === 0) return;
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `Closing this pull request because it modifies protected GitHub metadata:\n\n${changedFiles.map(filename => `- \`${filename}\``).join("\n")}\n\nSee the [Contributing Guide](${guideUrl}) for details.`,
+            });
+            await github.rest.pulls.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number,
+              state: "closed",
+            });

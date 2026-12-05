@@ -206,7 +206,7 @@ Please make sure the source of any modified APK is trustworthy to avoid any secu
 
 ## Contributing
 
-Contributions are welcome. Open an issue or submit a pull request.
+Contributions are welcome. Open an issue or submit a pull request. See [Contributing Guide](CONTRIBUTING.md) for more details.
 
 ### Localization
 
