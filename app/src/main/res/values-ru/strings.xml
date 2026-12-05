@@ -256,11 +256,19 @@
     <string name="import_success">Импортирование выполнено</string>
     <string name="import_failed">Импортирование неудачно</string>
 
-    <!-- Excluded Apps -->
-    <string name="excluded_apps_title">Исключенные приложения</string>
-    <string name="excluded_apps_search">Поиск приложений</string>
-    <string name="excluded_apps_loading">Загрузка приложений\u2026</string>
-    <string name="excluded_apps_show_system">Показывать системные приложения</string>
+    <!-- Per-App Filter -->
+    <string name="settings_per_app_filter">Per-app audio filtering</string>
+    <string name="settings_per_app_filter_desc">Configure app exclude or include rules</string>
+    <string name="per_app_filter_exclude_summary">Exclude mode · %1$d excluded</string>
+    <string name="per_app_filter_include_summary">Include mode · %1$d included</string>
+    <string name="per_app_filter_title">Per-App Audio Filtering</string>
+    <string name="filter_mode_exclude">Exclude</string>
+    <string name="filter_mode_include">Include</string>
+    <string name="filter_mode_exclude_desc">Audio effects are applied to all apps except those checked below.</string>
+    <string name="filter_mode_include_desc">Audio effects are applied ONLY to apps checked below.</string>
+    <string name="per_app_filter_search">Поиск приложений</string>
+    <string name="per_app_filter_loading">Загрузка приложений\u2026</string>
+    <string name="per_app_filter_show_system">Показывать системные приложения</string>
 
     <!-- Update -->
     <string name="update_checking">Проверка обновлений\u2026</string>

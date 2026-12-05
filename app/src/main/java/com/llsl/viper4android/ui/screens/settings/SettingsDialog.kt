@@ -103,9 +103,9 @@ fun SettingsDialog(
                             label = stringResource(R.string.settings_per_app_filter),
                             subtitle =
                                 if (isIncludeMode) {
-                                    stringResource(R.string.settings_app_filter_include_summary, includedAppsCount)
+                                    stringResource(R.string.per_app_filter_include_summary, includedAppsCount)
                                 } else {
-                                    stringResource(R.string.settings_app_filter_exclude_summary, excludedAppsCount)
+                                    stringResource(R.string.per_app_filter_exclude_summary, excludedAppsCount)
                                 },
                             onClick = onOpenAppFilter,
                         )

@@ -206,8 +206,7 @@ class ViperRepository
             dataStore.edit { it[stringPreferencesKey(key)] = value.joinToString("\n") }
         }
 
-        fun getAppFilterMode(): Flow<String> =
-            getStringPreference(PREF_APP_FILTER_MODE, FILTER_MODE_EXCLUDE)
+        fun getAppFilterMode(): Flow<String> = getStringPreference(PREF_APP_FILTER_MODE, FILTER_MODE_EXCLUDE)
 
         suspend fun setAppFilterMode(mode: String) {
             setStringPreference(PREF_APP_FILTER_MODE, mode)

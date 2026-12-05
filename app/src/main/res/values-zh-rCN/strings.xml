@@ -256,11 +256,19 @@
     <string name="import_success">导入成功</string>
     <string name="import_failed">导入失败</string>
 
-    <!-- Excluded Apps -->
-    <string name="excluded_apps_title">排除的应用</string>
-    <string name="excluded_apps_search">搜索应用</string>
-    <string name="excluded_apps_loading">正在加载应用\u2026</string>
-    <string name="excluded_apps_show_system">显示系统应用</string>
+    <!-- Per-App Filter -->
+    <string name="settings_per_app_filter">Per-app audio filtering</string>
+    <string name="settings_per_app_filter_desc">Configure app exclude or include rules</string>
+    <string name="per_app_filter_exclude_summary">Exclude mode · %1$d excluded</string>
+    <string name="per_app_filter_include_summary">Include mode · %1$d included</string>
+    <string name="per_app_filter_title">Per-App Audio Filtering</string>
+    <string name="filter_mode_exclude">Exclude</string>
+    <string name="filter_mode_include">Include</string>
+    <string name="filter_mode_exclude_desc">Audio effects are applied to all apps except those checked below.</string>
+    <string name="filter_mode_include_desc">Audio effects are applied ONLY to apps checked below.</string>
+    <string name="per_app_filter_search">搜索应用</string>
+    <string name="per_app_filter_loading">正在加载应用\u2026</string>
+    <string name="per_app_filter_show_system">显示系统应用</string>
 
     <!-- Update -->
     <string name="update_checking">正在检查更新\u2026</string>

@@ -90,8 +90,10 @@ class ViperService : LifecycleService() {
 
     @Volatile
     private var excludedApps: Set<String> = emptySet()
+
     @Volatile
     private var includedApps: Set<String> = emptySet()
+
     @Volatile
     private var appFilterMode: String = ViperRepository.FILTER_MODE_EXCLUDE
 

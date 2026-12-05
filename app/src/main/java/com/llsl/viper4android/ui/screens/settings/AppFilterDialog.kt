@@ -130,12 +130,12 @@ fun AppFilterDialog(
                         Modifier
                             .fillMaxWidth()
                             .padding(bottom = UiDimens.Medium),
-                    placeholder = { Text(stringResource(R.string.excluded_apps_search)) },
+                    placeholder = { Text(stringResource(R.string.per_app_filter_search)) },
                     singleLine = true,
                 )
                 val apps = installedApps
                 if (apps == null) {
-                    DialogEmptyState(text = stringResource(R.string.excluded_apps_loading))
+                    DialogEmptyState(text = stringResource(R.string.per_app_filter_loading))
                 } else {
                     val missing =
                         activeSet
@@ -153,7 +153,7 @@ fun AppFilterDialog(
                         }
                     DialogCard {
                         ToggleRow(
-                            label = stringResource(R.string.excluded_apps_show_system),
+                            label = stringResource(R.string.per_app_filter_show_system),
                             checked = showSystemApps,
                             onCheckedChange = { showSystemApps = it },
                         )
