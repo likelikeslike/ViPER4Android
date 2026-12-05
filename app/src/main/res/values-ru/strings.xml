@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">ViPER4Android</string>
     <string name="notification_channel_name">Обработка аудиопотока</string>
-    <string name="notification_channel_description">Показывать уведомление когда ViPER4Android обрабатывает аудиопоток</string>
+    <string name="notification_channel_description">Показывать уведомление, когда ViPER4Android обрабатывает аудиопоток</string>
     <string name="notification_title">ViPER4Android</string>
     <string name="notification_text">Обработка аудиопотока активна</string>
     <string name="notification_bulk_op_channel_name">Групповые операции</string>
@@ -89,7 +89,7 @@
     <!-- Equalizer -->
     <string name="section_equalizer">Эквалайзер</string>
     <string name="label_eq_bands">Количество полос</string>
-    <string name="label_eq_n_bands">%d Полос(а)</string>
+    <string name="label_eq_n_bands">%d полос(а)</string>
 
     <!-- Dynamic EQ -->
     <string name="section_dynamic_eq">Динамический эквалайзер</string>
@@ -273,7 +273,7 @@
     <!-- Update -->
     <string name="update_checking">Проверка обновлений\u2026</string>
     <string name="update_check_failed">Ошибка проверки обновлений: %1$s</string>
-    <string name="update_up_to_date_title">Обновление не требуются</string>
+    <string name="update_up_to_date_title">Обновление не требуется</string>
     <string name="update_available_title">Доступно обновление</string>
     <string name="update_new_version">Новая версия: %1$s</string>
     <string name="update_latest_version">Последняя версия: %1$s</string>
