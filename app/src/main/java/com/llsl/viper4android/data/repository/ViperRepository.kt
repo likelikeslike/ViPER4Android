@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.llsl.viper4android.audio.AudioDevice
 import com.llsl.viper4android.data.dao.DeviceSettingsDao
 import com.llsl.viper4android.data.dao.DsPresetDao
 import com.llsl.viper4android.data.dao.EqPresetDao
@@ -69,6 +70,18 @@ class ViperRepository
         fun getAllDeviceSettings(): Flow<List<DeviceSettings>> = deviceSettingsDao.getAll()
 
         suspend fun getDeviceSettings(deviceId: String): DeviceSettings? = deviceSettingsDao.getByDeviceId(deviceId)
+
+        suspend fun getDeviceSettings(device: AudioDevice): DeviceSettings? {
+            val saved = getDeviceSettings(device.id)
+            val legacyId = device.legacyUsbId
+            if (saved != null || legacyId == null) return saved
+
+            // Carry forward a legacy profile only when its saved name matches the USB product.
+            deviceSettingsDao.migrateUsbProfile(legacyId, device.id, device.name)
+            return getDeviceSettings(device.id)
+        }
+
+        suspend fun insertDeviceSettingsIfAbsent(settings: DeviceSettings) = deviceSettingsDao.insertIfAbsent(settings)
 
         suspend fun saveDeviceSettings(settings: DeviceSettings) = deviceSettingsDao.upsert(settings)
 

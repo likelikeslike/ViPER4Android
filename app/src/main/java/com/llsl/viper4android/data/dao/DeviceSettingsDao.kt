@@ -15,6 +15,21 @@ interface DeviceSettingsDao {
     @Query("SELECT * FROM device_settings WHERE device_id = :deviceId")
     suspend fun getByDeviceId(deviceId: String): DeviceSettings?
 
+    @Query(
+        """
+        UPDATE OR IGNORE device_settings SET device_id = :deviceId
+        WHERE device_id = :legacyId AND device_name = :productName
+        """,
+    )
+    suspend fun migrateUsbProfile(
+        legacyId: String,
+        deviceId: String,
+        productName: String,
+    )
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIfAbsent(settings: DeviceSettings)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(settings: DeviceSettings)
 

@@ -194,7 +194,7 @@ class MainViewModel
             viewModelScope.launch {
                 loadSettingsPreferences()
                 uiState.update { loadEffectStateFromPrefs(repository, it) }
-                val dbName = repository.getDeviceSettings(initialDevice.id)?.deviceName ?: initialDevice.name
+                val dbName = repository.getDeviceSettings(initialDevice)?.deviceName ?: initialDevice.name
                 uiState.update { it.copy(activeDeviceName = dbName, activeDeviceId = initialDevice.id) }
                 loadEqPresetsForBandCount(uiState.value.eq.bandCount)
                 loadDsPresets()
@@ -204,8 +204,8 @@ class MainViewModel
                 audioOutputDetector.activeDevice.collect { device ->
                     val currentId = uiState.value.activeDeviceId
                     if (device.id != currentId) {
-                        val dbName2 = repository.getDeviceSettings(device.id)?.deviceName ?: device.name
-                        uiState.update { it.copy(activeDeviceName = dbName2, activeDeviceId = device.id) }
+                        val deviceName = repository.getDeviceSettings(device)?.deviceName ?: device.name
+                        uiState.update { it.copy(activeDeviceName = deviceName, activeDeviceId = device.id) }
                         loadDeviceSettings(device)
                     }
                     ensureDeviceEntry(device)
@@ -990,7 +990,7 @@ class MainViewModel
             val existing = repository.getDeviceSettings(device.id)
             if (existing == null) {
                 val state = uiState.value
-                repository.saveDeviceSettings(
+                repository.insertDeviceSettingsIfAbsent(
                     DeviceSettings(
                         deviceId = device.id,
                         deviceName = device.name,

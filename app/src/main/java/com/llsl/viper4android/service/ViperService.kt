@@ -247,7 +247,7 @@ class ViperService : LifecycleService() {
     }
 
     private suspend fun reapplyForDevice(device: AudioDevice) {
-        val saved = repository.getDeviceSettings(device.id)
+        val saved = repository.getDeviceSettings(device)
         val state: EffectState =
             if (saved != null) {
                 FileLogger.i("Service", "Loading device settings from DB for ${device.id}")
@@ -260,7 +260,7 @@ class ViperService : LifecycleService() {
                 FileLogger.i("Service", "No DB entry for ${device.id}, using DataStore defaults")
                 val s = loadEffectStateFromPrefs(repository)
                 val json = serializeEffectPrefs(s)
-                repository.saveDeviceSettings(
+                repository.insertDeviceSettingsIfAbsent(
                     DeviceSettings(
                         deviceId = device.id,
                         deviceName = device.name,
@@ -281,7 +281,7 @@ class ViperService : LifecycleService() {
         lastUiState?.let { return it }
         val device = audioOutputDetector?.activeDevice?.value ?: AudioDevice.DEFAULT_SPEAKER
         val baseState = loadEffectStateFromPrefs(repository)
-        val saved = repository.getDeviceSettings(device.id) ?: return baseState
+        val saved = repository.getDeviceSettings(device) ?: return baseState
         return deserializeEffectPrefs(JSONObject(saved.settingsJson), baseState)
     }
 
