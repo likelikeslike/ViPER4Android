@@ -64,6 +64,7 @@ class AudioOutputDetector(
                 AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
                 AudioDeviceInfo.TYPE_WIRED_HEADSET,
                 AudioDeviceInfo.TYPE_USB_HEADSET,
+                AudioDeviceInfo.TYPE_USB_DEVICE,
                 AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
                 AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
                 AudioDeviceInfo.TYPE_BLE_HEADSET,
@@ -151,11 +152,13 @@ class AudioOutputDetector(
                 } else if (headphone.type in USB_TYPES) {
                     val address =
                         headphone.address.takeIf { it.isNotBlank() } ?: "usb_${headphone.id}"
+                    // Android can reuse the same ALSA address for different USB products.
                     AudioDevice(
-                        id = address,
+                        id = productName?.let { "usb:product:$it" } ?: "usb:address:$address",
                         name = productName ?: "USB Audio",
                         type = headphone.type,
                         isHeadphone = true,
+                        legacyUsbId = address,
                     )
                 } else {
                     AudioDevice(

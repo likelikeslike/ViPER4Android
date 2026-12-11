@@ -5,6 +5,7 @@ data class AudioDevice(
     val name: String,
     val type: Int,
     val isHeadphone: Boolean,
+    val legacyUsbId: String? = null,
 ) {
     companion object {
         const val ID_SPEAKER = "speaker"
