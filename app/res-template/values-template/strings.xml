@@ -20,11 +20,11 @@
     <string name="qs_tile_master_label">Master</string>
 
     <!-- Master -->
-    <string name="master_enable">Master Enable</string>
     <string name="menu_driver_status">Driver Status</string>
     <string name="menu_presets">Presets</string>
     <string name="menu_settings">Settings</string>
     <string name="menu_devices">Devices</string>
+    <string name="effect_hidden_section">Hidden effects</string>
 
     <!-- Common -->
     <string name="label_max_gain">Max Gain</string>

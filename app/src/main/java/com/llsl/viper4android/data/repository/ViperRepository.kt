@@ -252,6 +252,8 @@ class ViperRepository
             const val PREF_MASTER_ENABLE = "master_enable"
             const val PREF_AUTO_START = "auto_start"
             const val PREF_GLOBAL_MODE = "global_mode"
+            const val PREF_EFFECT_ORDER = "effect_order"
+            const val PREF_HIDDEN_EFFECTS = "hidden_effects"
             const val PREF_DEBUG_MODE = "debug_mode"
             const val PREF_V2_INITIALIZED = "v2_initialized"
             const val PREF_EXCLUDED_APPS = "excluded_apps"

@@ -10,11 +10,11 @@
     <string name="qs_tile_master_label">Обработка аудиопотока V4A</string>
 
     <!-- Master -->
-    <string name="master_enable">Мастер-лимитер включён</string>
     <string name="menu_driver_status">Статус драйвера</string>
     <string name="menu_presets">Профили</string>
     <string name="menu_settings">Настройки</string>
     <string name="menu_devices">Устройства</string>
+    <string name="effect_hidden_section">Hidden effects</string>
 
     <!-- Common -->
     <string name="label_max_gain">Максимальное усиление</string>

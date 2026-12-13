@@ -22,12 +22,12 @@ import com.llsl.viper4android.data.model.EqPreset
 import com.llsl.viper4android.data.model.Preset
 import com.llsl.viper4android.data.repository.ViperRepository
 import com.llsl.viper4android.data.repository.ViperRepository.Companion.FILTER_MODE_EXCLUDE
-import com.llsl.viper4android.data.repository.ViperRepository.Companion.FILTER_MODE_INCLUDE
-import com.llsl.viper4android.data.repository.ViperRepository.Companion.PREF_APP_FILTER_MODE
 import com.llsl.viper4android.data.repository.ViperRepository.Companion.PREF_AUTO_START
 import com.llsl.viper4android.data.repository.ViperRepository.Companion.PREF_DEBUG_MODE
+import com.llsl.viper4android.data.repository.ViperRepository.Companion.PREF_EFFECT_ORDER
 import com.llsl.viper4android.data.repository.ViperRepository.Companion.PREF_EXCLUDED_APPS
 import com.llsl.viper4android.data.repository.ViperRepository.Companion.PREF_GLOBAL_MODE
+import com.llsl.viper4android.data.repository.ViperRepository.Companion.PREF_HIDDEN_EFFECTS
 import com.llsl.viper4android.data.repository.ViperRepository.Companion.PREF_INCLUDED_APPS
 import com.llsl.viper4android.data.repository.ViperRepository.Companion.PREF_MASTER_ENABLE
 import com.llsl.viper4android.effect.BoolListPref
@@ -147,6 +147,18 @@ class MainViewModel
         val globalModeEnabled: StateFlow<Boolean>
             field: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
+        val effectOrder: StateFlow<List<String>>
+            field: MutableStateFlow<List<String>> = MutableStateFlow(EffectOrder.defaultIds)
+
+        val hiddenEffects: StateFlow<Set<String>>
+            field: MutableStateFlow<Set<String>> = MutableStateFlow(emptySet())
+
+        val effectLayoutLoaded: StateFlow<Boolean>
+            field: MutableStateFlow<Boolean> = MutableStateFlow(false)
+
+        val effectSettingsLoaded: StateFlow<Boolean>
+            field: MutableStateFlow<Boolean> = MutableStateFlow(false)
+
         val debugModeEnabled: StateFlow<Boolean>
             field: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
@@ -194,6 +206,7 @@ class MainViewModel
             viewModelScope.launch {
                 loadSettingsPreferences()
                 uiState.update { loadEffectStateFromPrefs(repository, it) }
+                effectSettingsLoaded.value = true
                 val dbName = repository.getDeviceSettings(initialDevice)?.deviceName ?: initialDevice.name
                 uiState.update { it.copy(activeDeviceName = dbName, activeDeviceId = initialDevice.id) }
                 loadEqPresetsForBandCount(uiState.value.eq.bandCount)
@@ -371,6 +384,16 @@ class MainViewModel
         private suspend fun loadSettingsPreferences() {
             autoStartEnabled.value = repository.getBooleanPreference(PREF_AUTO_START, false).first()
             globalModeEnabled.value = repository.getBooleanPreference(PREF_GLOBAL_MODE, false).first()
+            effectOrder.value =
+                normalizeEffectOrder(repository.getStringPreference(PREF_EFFECT_ORDER, "").first())
+            hiddenEffects.value =
+                repository
+                    .getStringPreference(PREF_HIDDEN_EFFECTS, "")
+                    .first()
+                    .split('\n')
+                    .filter { it in EffectOrder.defaultIds }
+                    .toSet()
+            effectLayoutLoaded.value = true
             debugModeEnabled.value = repository.getBooleanPreference(PREF_DEBUG_MODE, false).first()
             aidlModeEnabled.value = repository.aidlMode
             viewModelScope.launch {
@@ -1572,6 +1595,26 @@ class MainViewModel
             globalModeEnabled.value = enabled
             viewModelScope.launch { repository.setBooleanPreference(PREF_GLOBAL_MODE, enabled) }
             viperService?.setGlobalMode(enabled)
+        }
+
+        fun saveEffectLayout(
+            order: List<String>,
+            hidden: Set<String>,
+        ) {
+            val normalizedHidden = hidden.intersect(EffectOrder.defaultIds.toSet())
+            val allIds = normalizeEffectOrder(order.joinToString("\n"))
+            val normalizedOrder = allIds.filterNot(normalizedHidden::contains) + allIds.filter(normalizedHidden::contains)
+            effectOrder.value = normalizedOrder
+            hiddenEffects.value = normalizedHidden
+            viewModelScope.launch {
+                repository.setStringPreference(PREF_EFFECT_ORDER, normalizedOrder.joinToString("\n"))
+                repository.setStringPreference(PREF_HIDDEN_EFFECTS, normalizedHidden.joinToString("\n"))
+            }
+        }
+
+        private fun normalizeEffectOrder(serialized: String): List<String> {
+            val saved = serialized.split('\n').filter { it in EffectOrder.defaultIds }.distinct()
+            return saved + EffectOrder.defaultIds.filterNot(saved::contains)
         }
 
         fun setAppExcluded(
