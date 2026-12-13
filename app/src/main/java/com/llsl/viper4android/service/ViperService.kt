@@ -363,7 +363,7 @@ class ViperService : LifecycleService() {
         if (!masterEnabled || globalMode) return
 
         val openSessions = effectRegistry.getOpenSessions()
-        for ((sessionId, pkg) in openSessions) {
+        for ([sessionId, pkg] in openSessions) {
             if (!isAppAllowed(pkg)) {
                 FileLogger.i(
                     "Service",
@@ -374,7 +374,7 @@ class ViperService : LifecycleService() {
         }
 
         val activePlayback = sessionMonitor?.getActiveSessions() ?: emptyMap()
-        for ((sessionId, pkg) in activePlayback) {
+        for ([sessionId, pkg] in activePlayback) {
             if (isAppAllowed(pkg) && !effectRegistry.isSessionOpen(sessionId)) {
                 FileLogger.i(
                     "Service",

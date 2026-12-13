@@ -94,7 +94,7 @@ import com.llsl.viper4android.ui.components.LabeledSwitch
 import com.llsl.viper4android.ui.components.RichText
 import com.llsl.viper4android.ui.components.SliderEdit
 import com.llsl.viper4android.ui.components.UiDimens
-import com.llsl.viper4android.ui.components.resolvePresetName
+import com.llsl.viper4android.utils.resolvePresetName
 import java.util.Locale
 import kotlin.math.log10
 import kotlin.math.pow
@@ -120,7 +120,6 @@ private fun scaleToDb(scale: Number): Double = 20.0 * log10(scale.toDouble())
 
 private fun dbToScale(db: Double): Float = 10.0.pow(db / 20.0).toFloat()
 
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun EffectSection(
     title: String,

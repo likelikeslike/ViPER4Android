@@ -469,12 +469,12 @@ fun serializeEffectPrefs(
     root.put(KEY_SCHEMA_VERSION, PRESET_SCHEMA_VERSION)
     if (name != null) root.put(KEY_NAME, name)
     if (createdAt != null) root.put(KEY_CREATED_AT, createdAt)
-    for (group in EFFECT_GROUPS) {
+    for ((effectKey, prefs) in EFFECT_GROUPS) {
         val obj = JSONObject()
-        for (pref in group.prefs) {
+        for (pref in prefs) {
             putPrefValue(obj, pref, state)
         }
-        root.put(group.effectKey, obj)
+        root.put(effectKey, obj)
     }
     return root
 }
@@ -538,9 +538,9 @@ fun deserializeEffectPrefs(
 ): EffectState {
     val sourceSchema = obj.optDouble(KEY_SCHEMA_VERSION, 0.0)
     var s = state
-    for (group in EFFECT_GROUPS) {
-        val sub = obj.optJSONObject(group.effectKey) ?: continue
-        for (pref in group.prefs) {
+    for ((effectKey, prefs) in EFFECT_GROUPS) {
+        val sub = obj.optJSONObject(effectKey) ?: continue
+        for (pref in prefs) {
             s = applyPrefFromJson(s, pref, sub, sourceSchema)
         }
     }

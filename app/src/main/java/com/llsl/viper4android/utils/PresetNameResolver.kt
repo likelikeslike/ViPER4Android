@@ -1,4 +1,4 @@
-package com.llsl.viper4android.ui.components
+package com.llsl.viper4android.utils
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource

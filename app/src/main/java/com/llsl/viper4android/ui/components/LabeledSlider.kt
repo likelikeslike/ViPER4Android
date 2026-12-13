@@ -22,7 +22,9 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -90,11 +92,14 @@ fun LabeledSlider(
             )
         }
         val hideTicks = steps == 0 || steps >= 10
+        val sliderState = rememberSliderState(value = value, steps = steps, trackRange = valueRange)
+        SideEffect { sliderState.value = value }
         Slider(
-            value = value,
-            onValueChange = onValueChange,
-            valueRange = valueRange,
-            steps = steps,
+            state = sliderState,
+            onValueChange = {
+                sliderState.value = it
+                onValueChange(it)
+            },
             enabled = enabled,
             modifier = Modifier.fillMaxWidth(),
             colors =

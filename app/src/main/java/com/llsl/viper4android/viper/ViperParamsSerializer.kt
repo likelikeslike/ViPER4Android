@@ -512,5 +512,5 @@ object ViperParamsSerializer {
 
     private fun List<Float>.getOrZero(i: Int): Float = if (i in indices) this[i] else 0.0f
 
-    private fun List<Boolean>.getOrFalse(i: Int): Boolean = if (i in indices) this[i] else false
+    private fun List<Boolean>.getOrFalse(i: Int): Boolean = i in indices && this[i]
 }

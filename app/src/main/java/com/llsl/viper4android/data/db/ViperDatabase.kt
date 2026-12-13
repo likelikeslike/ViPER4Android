@@ -96,7 +96,7 @@ abstract class ViperDatabase : RoomDatabase() {
                             "Treble Reducer" to "eq_preset_treble_reducer",
                             "Vocal Booster" to "eq_preset_vocal_booster",
                         )
-                    for ((oldName, key) in builtins) {
+                    for ([oldName, key] in builtins) {
                         db.execSQL(
                             "UPDATE eq_presets SET name_key = ? WHERE name = ?",
                             arrayOf(key, oldName),
@@ -115,7 +115,7 @@ abstract class ViperDatabase : RoomDatabase() {
                             "Common Headphone (v1)" to "ds_device_common_headphone_v1",
                             "Common Earphone (v1)" to "ds_device_common_earphone_v1",
                         )
-                    for ((oldName, key) in keptBuiltins) {
+                    for ([oldName, key] in keptBuiltins) {
                         db.execSQL(
                             "UPDATE ds_presets SET name_key = ? WHERE name = ?",
                             arrayOf(key, oldName),
@@ -206,7 +206,7 @@ abstract class ViperDatabase : RoomDatabase() {
                                 }
                             }
                         }
-                        for ((id, settingsJson) in converted) {
+                        for ([id, settingsJson] in converted) {
                             db.execSQL(
                                 "UPDATE $table SET settings_json = ? WHERE $idColumn = ?",
                                 arrayOf(settingsJson, id),

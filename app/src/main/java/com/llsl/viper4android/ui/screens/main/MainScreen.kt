@@ -11,9 +11,9 @@ import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -24,7 +24,6 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -59,7 +58,6 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -74,13 +72,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -88,6 +86,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.zIndex
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -108,12 +107,10 @@ import com.llsl.viper4android.ui.theme.master_on_container_light
 import com.llsl.viper4android.ui.theme.master_on_onContainer_dark
 import com.llsl.viper4android.ui.theme.master_on_onContainer_light
 import com.llsl.viper4android.ui.theme.status_active_green
-import androidx.compose.ui.zIndex
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
@@ -542,7 +539,7 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
                     draftEffectOrder = moveVisibleEffect(draftEffectOrder, hiddenIds, from, to)
                 },
                 onToggleHidden = { id, hidden ->
-                    val (newOrder, newHidden) = updateHiddenEffect(draftEffectOrder, draftHiddenEffects, id, hidden)
+                    val [newOrder, newHidden] = updateHiddenEffect(draftEffectOrder, draftHiddenEffects, id, hidden)
                     draftEffectOrder = newOrder
                     draftHiddenEffects = newHidden
                 },
@@ -553,7 +550,6 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
 }
 
 @Composable
-@OptIn(ExperimentalFoundationApi::class)
 private fun EffectList(
     state: EffectState,
     viewModel: MainViewModel,
@@ -665,9 +661,10 @@ private fun EffectList(
         if (pendingIndex != null && dragged.index != pendingIndex) return
         pendingIndex = null
         val center = draggedTop + dragged.size / 2f
-        val target = items
-            .filter { it.key in visibleIds }
-            .minByOrNull { abs(it.offset + it.size / 2f - center) }
+        val target =
+            items
+                .filter { it.key in visibleIds }
+                .minByOrNull { abs(it.offset + it.size / 2f - center) }
         val targetId = target?.key as? String ?: return
         if (targetId != id) {
             pendingIndex = target.index
@@ -686,11 +683,12 @@ private fun EffectList(
             val layout = listState.layoutInfo
             val item = layout.visibleItemsInfo.firstOrNull { it.key == id } ?: continue
             val center = draggedTop + item.size / 2f
-            val speed = when {
-                center < layout.viewportStartOffset + edge -> (center - layout.viewportStartOffset - edge) / edge
-                center > layout.viewportEndOffset - edge -> (center - layout.viewportEndOffset + edge) / edge
-                else -> 0f
-            }.coerceIn(-1f, 1f)
+            val speed =
+                when {
+                    center < layout.viewportStartOffset + edge -> (center - layout.viewportStartOffset - edge) / edge
+                    center > layout.viewportEndOffset - edge -> (center - layout.viewportEndOffset + edge) / edge
+                    else -> 0f
+                }.coerceIn(-1f, 1f)
             if (speed != 0f) draggedTop += listState.scrollBy(speed * edge * 10f * seconds)
             moveDraggedItem(id)
         }
@@ -716,43 +714,45 @@ private fun EffectList(
             val dragging = draggedId == card.id
             AnimatedContent(
                 targetState = editing,
-                modifier = if (dragging) {
-                    Modifier.zIndex(1f).graphicsLayer {
-                        val item = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == card.id }
-                        translationY = if (item != null) draggedTop - item.offset else 0f
-                    }
-                } else {
-                    Modifier.animateItem(placementSpec = spring(stiffness = Spring.StiffnessMediumLow))
-                },
+                modifier =
+                    if (dragging) {
+                        Modifier.zIndex(1f).graphicsLayer {
+                            val item = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == card.id }
+                            translationY = if (item != null) draggedTop - item.offset else 0f
+                        }
+                    } else {
+                        Modifier.animateItem(placementSpec = spring(stiffness = Spring.StiffnessMediumLow))
+                    },
                 transitionSpec = { fadeIn(tween(140)) togetherWith fadeOut(tween(100)) },
                 label = "effectEditMode",
             ) { editMode ->
                 if (editMode) {
                     EffectEditRow(
                         card = card,
-                        dragHandle = Modifier.pointerInput(card.id) {
-                            fun finishDrag() {
-                                draggedId = null
-                                pendingIndex = null
-                            }
-                            detectDragGesturesAfterLongPress(
-                                onDragStart = {
-                                    listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == card.id }?.let {
-                                        draggedTop = it.offset.toFloat()
-                                        draggedId = card.id
-                                    }
-                                },
-                                onDragEnd = { finishDrag() },
-                                onDragCancel = { finishDrag() },
-                                onDrag = { change, amount ->
-                                    change.consume()
-                                    if (draggedId == card.id) {
-                                        draggedTop += amount.y
-                                        moveDraggedItem(card.id)
-                                    }
-                                },
-                            )
-                        },
+                        dragHandle =
+                            Modifier.pointerInput(card.id) {
+                                fun finishDrag() {
+                                    draggedId = null
+                                    pendingIndex = null
+                                }
+                                detectDragGesturesAfterLongPress(
+                                    onDragStart = {
+                                        listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == card.id }?.let {
+                                            draggedTop = it.offset.toFloat()
+                                            draggedId = card.id
+                                        }
+                                    },
+                                    onDragEnd = { finishDrag() },
+                                    onDragCancel = { finishDrag() },
+                                    onDrag = { change, amount ->
+                                        change.consume()
+                                        if (draggedId == card.id) {
+                                            draggedTop += amount.y
+                                            moveDraggedItem(card.id)
+                                        }
+                                    },
+                                )
+                            },
                         onHide = { onToggleHidden(card.id, true) },
                     )
                 } else {

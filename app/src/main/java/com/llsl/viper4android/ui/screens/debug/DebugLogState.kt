@@ -189,19 +189,16 @@ internal class DebugLogState {
     private fun rememberAppMessage(message: String) {
         synchronized(recentAppMessagesLock) {
             if (recentAppMessages.add(message) && recentAppMessages.size > RECENT_APP_MESSAGES_CAPACITY) {
-                val it = recentAppMessages.iterator()
-                it.next()
-                it.remove()
+                recentAppMessages.remove(recentAppMessages.first())
             }
         }
     }
 
-    private fun isAppEcho(entry: LogEntry): Boolean {
-        if (entry.tag != FILE_LOGGER_TAG) return false
-        return synchronized(recentAppMessagesLock) {
-            recentAppMessages.contains(entry.message)
-        }
-    }
+    private fun isAppEcho(entry: LogEntry): Boolean =
+        entry.tag == FILE_LOGGER_TAG &&
+            synchronized(recentAppMessagesLock) {
+                recentAppMessages.contains(entry.message)
+            }
 
     private suspend fun drainIngestChannel() {
         val pending = ArrayList<LogEntry>(COMMIT_BATCH_LIMIT)

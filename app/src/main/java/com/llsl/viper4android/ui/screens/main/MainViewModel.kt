@@ -316,8 +316,7 @@ class MainViewModel
 
         private fun shouldDispatch(pref: EffectPref<*>): Boolean {
             val enablePref = ENABLE_PREF_BY_EFFECT_KEY[pref.effectKey] ?: return true
-            if (pref === enablePref) return true
-            return enablePref.get(uiState.value)
+            return pref === enablePref || enablePref.get(uiState.value)
         }
 
         private inline fun ifMasterOn(block: () -> Unit) {
@@ -1257,7 +1256,7 @@ class MainViewModel
                 val baseState = uiState.value
                 var count = 0
                 var lastParsed: EffectState? = null
-                for ((index, uri) in uris.withIndex()) {
+                for ([index, uri] in uris.withIndex()) {
                     try {
                         val tmpFile = copyUriToFile(uri, destDir, "import_$index.json")
                         if (tmpFile != null) {
@@ -1322,7 +1321,7 @@ class MainViewModel
                 val showProgress = total > 50
                 val destDir = getFilesDir("Kernel")
                 var count = 0
-                for ((index, uri) in uris.withIndex()) {
+                for ([index, uri] in uris.withIndex()) {
                     try {
                         if (copyUriToFile(uri, destDir, "kernel_$count.wav") != null) count++
                     } catch (e: Exception) {
@@ -1356,7 +1355,7 @@ class MainViewModel
                 val showProgress = total > 50
                 val destDir = getFilesDir("DDC")
                 var count = 0
-                for ((index, uri) in uris.withIndex()) {
+                for ([index, uri] in uris.withIndex()) {
                     try {
                         if (copyUriToFile(uri, destDir, "imported_$count.vdc") != null) count++
                     } catch (e: Exception) {

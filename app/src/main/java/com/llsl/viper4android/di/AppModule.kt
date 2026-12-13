@@ -83,13 +83,15 @@ object AppModule {
         val presets = mutableListOf<EqPreset>()
         for (builtin in BuiltinPresets.BUILTIN_EQ_PRESETS) {
             val bandsByCount =
-                mapOf(
-                    10 to builtin.bands10,
-                    15 to builtin.bands15,
-                    25 to builtin.bands25,
-                    31 to builtin.bands31,
-                )
-            for ((bandCount, bands) in bandsByCount) {
+                with(builtin) {
+                    mapOf(
+                        10 to bands10,
+                        15 to bands15,
+                        25 to bands25,
+                        31 to bands31,
+                    )
+                }
+            for ([bandCount, bands] in bandsByCount) {
                 presets.add(
                     EqPreset(
                         name = builtin.key,

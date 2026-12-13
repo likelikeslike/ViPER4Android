@@ -29,8 +29,10 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -50,6 +52,7 @@ import androidx.compose.ui.res.stringResource
 import com.llsl.viper4android.R
 import com.llsl.viper4android.data.model.EqPreset
 import com.llsl.viper4android.effect.BuiltinPresets
+import com.llsl.viper4android.utils.resolvePresetName
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
@@ -404,15 +407,19 @@ fun EqEditDialog(
                                 modifier = Modifier.fillMaxWidth().height(UiDimens.ListRowHeight),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
+                                val sliderState = rememberSliderState(value = localBands[index], trackRange = DB_MIN..DB_MAX)
+                                SideEffect { sliderState.value = localBands[index] }
                                 Text(
                                     text = label,
                                     style = MaterialTheme.typography.bodySmall,
                                     modifier = Modifier.width(UiDimens.SwitchSlotHeight),
                                 )
                                 Slider(
-                                    value = localBands[index],
-                                    onValueChange = { applyBandChange(it) },
-                                    valueRange = DB_MIN..DB_MAX,
+                                    state = sliderState,
+                                    onValueChange = {
+                                        sliderState.value = it
+                                        applyBandChange(it)
+                                    },
                                     modifier = Modifier.weight(1f),
                                     colors =
                                         SliderDefaults.colors(

@@ -36,7 +36,7 @@ internal object LogParser {
                 message = line,
                 raw = line,
             )
-        val (categoryToken, levelToken, message) = match.destructured
+        val [categoryToken, levelToken, message] = match.destructured
         return LogEntry(
             source = LogSource.APP,
             level = mapAppLevel(levelToken),
@@ -49,7 +49,7 @@ internal object LogParser {
 
     fun parseDriver(line: String): LogEntry? {
         val match = DRIVER_HEADER.find(line) ?: return null
-        val (levelToken, tagToken, message) = match.destructured
+        val [levelToken, tagToken, message] = match.destructured
         return LogEntry(
             source = LogSource.DRIVER,
             level = mapDriverLevel(levelToken),

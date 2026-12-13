@@ -58,9 +58,9 @@ class AudioSessionMonitor(
     fun getActiveSessions(): Map<Int, String> =
         synchronized(activePiids) {
             val result = mutableMapOf<Int, String>()
-            for (info in activePiids.values) {
-                if (info.sessionId > 0) {
-                    result[info.sessionId] = info.packageName
+            for ((sessionId, packageName) in activePiids.values) {
+                if (sessionId > 0) {
+                    result[sessionId] = packageName
                 }
             }
             result
@@ -136,7 +136,7 @@ class AudioSessionMonitor(
                 }
             }
 
-            for ((sid, pkg) in sessionsToOpen) {
+            for ([sid, pkg] in sessionsToOpen) {
                 onSessionOpen(sid, pkg)
             }
             for (sid in sessionsToClose) {
