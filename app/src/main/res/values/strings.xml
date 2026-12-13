@@ -240,13 +240,13 @@
     <string name="settings_auto_start">Auto-start on boot</string>
     <string name="settings_aidl_mode">AIDL mode</string>
     <string name="settings_global_mode">Global mode</string>
-    <string name="settings_excluded_apps">Excluded apps</string>
+    <string name="settings_per_app_filter">Per-app audio filtering</string>
     <string name="settings_import_preset">Import Preset</string>
     <string name="settings_import_kernel">Import Kernel</string>
     <string name="settings_import_vdc">Import VDC</string>
     <string name="settings_auto_start_desc">Start audio service on boot</string>
     <string name="settings_global_mode_desc">Apply effects globally</string>
-    <string name="settings_excluded_apps_desc">Skip audio session for selected apps</string>
+    <string name="settings_per_app_filter_desc">Configure app exclude or include rules</string>
     <string name="settings_import_preset_desc">Load a .json preset file</string>
     <string name="settings_import_kernel_desc">Convolver impulse response</string>
     <string name="settings_import_vdc_desc">DDC calibration file</string>
@@ -257,8 +257,6 @@
     <string name="import_failed">Import failed</string>
 
     <!-- Per-App Filter -->
-    <string name="settings_per_app_filter">Per-app audio filtering</string>
-    <string name="settings_per_app_filter_desc">Configure app exclude or include rules</string>
     <string name="per_app_filter_exclude_summary">Exclude mode · %1$d excluded</string>
     <string name="per_app_filter_include_summary">Include mode · %1$d included</string>
     <string name="per_app_filter_title">Per-App Audio Filtering</string>

@@ -240,13 +240,13 @@
     <string name="settings_auto_start">Автозапуск при загрузке</string>
     <string name="settings_aidl_mode">Режим AIDL</string>
     <string name="settings_global_mode">Глобальный режим</string>
-    <string name="settings_excluded_apps">Исключенные приложения</string>
+    <string name="settings_per_app_filter">Фильтрация по приложениям</string>
     <string name="settings_import_preset">Импортировать профиль</string>
     <string name="settings_import_kernel">Импортировать импульс</string>
     <string name="settings_import_vdc">Импортировать VDC</string>
     <string name="settings_auto_start_desc">Запуск аудиослужбы V4A при загрузке устройства</string>
     <string name="settings_global_mode_desc">Применять эффекты глобально для всей системы</string>
-    <string name="settings_excluded_apps_desc">Пропускать аудиосессии для выбранных приложений</string>
+    <string name="settings_per_app_filter_desc">Настройка правил исключения или включения приложений</string>
     <string name="settings_import_preset_desc">Импортирование файла профиля .json</string>
     <string name="settings_import_kernel_desc">Импортирование файла импульсного отклика .irs или .wav</string>
     <string name="settings_import_vdc_desc">Импортирование файла профиля цифровой коррекции .vdc</string>
@@ -257,8 +257,6 @@
     <string name="import_failed">Импортирование неудачно</string>
 
     <!-- Per-App Filter -->
-    <string name="settings_per_app_filter">Фильтрация по приложениям</string>
-    <string name="settings_per_app_filter_desc">Настройка правил исключения или включения приложений</string>
     <string name="per_app_filter_exclude_summary">Режим исключения · исключено: %1$d</string>
     <string name="per_app_filter_include_summary">Режим включения · включено: %1$d</string>
     <string name="per_app_filter_title">Фильтрация по приложениям</string>

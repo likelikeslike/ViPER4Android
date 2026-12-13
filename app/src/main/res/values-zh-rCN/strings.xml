@@ -240,13 +240,13 @@
     <string name="settings_auto_start">开机自启</string>
     <string name="settings_aidl_mode">AIDL 模式</string>
     <string name="settings_global_mode">全局模式</string>
-    <string name="settings_excluded_apps">排除的应用</string>
+    <string name="settings_per_app_filter">Per-app audio filtering</string>
     <string name="settings_import_preset">导入预设</string>
     <string name="settings_import_kernel">导入内核</string>
     <string name="settings_import_vdc">导入 VDC</string>
     <string name="settings_auto_start_desc">开机时启动音频服务</string>
     <string name="settings_global_mode_desc">全局应用效果</string>
-    <string name="settings_excluded_apps_desc">为所选应用跳过音频处理会话</string>
+    <string name="settings_per_app_filter_desc">Configure app exclude or include rules</string>
     <string name="settings_import_preset_desc">加载 json 预设文件</string>
     <string name="settings_import_kernel_desc">卷积器脉冲响应</string>
     <string name="settings_import_vdc_desc">DDC 校准文件</string>
@@ -257,8 +257,6 @@
     <string name="import_failed">导入失败</string>
 
     <!-- Per-App Filter -->
-    <string name="settings_per_app_filter">Per-app audio filtering</string>
-    <string name="settings_per_app_filter_desc">Configure app exclude or include rules</string>
     <string name="per_app_filter_exclude_summary">Exclude mode · %1$d excluded</string>
     <string name="per_app_filter_include_summary">Include mode · %1$d included</string>
     <string name="per_app_filter_title">Per-App Audio Filtering</string>

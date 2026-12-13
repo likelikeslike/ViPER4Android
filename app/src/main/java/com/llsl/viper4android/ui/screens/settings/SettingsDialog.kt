@@ -99,10 +99,13 @@ fun SettingsDialog(
                     if (!globalModeEnabled) {
                         RowDivider()
                         val isIncludeMode = appFilterMode == ViperRepository.FILTER_MODE_INCLUDE
+                        val selectedAppsCount = if (isIncludeMode) includedAppsCount else excludedAppsCount
                         NavRow(
                             label = stringResource(R.string.settings_per_app_filter),
                             subtitle =
-                                if (isIncludeMode) {
+                                if (selectedAppsCount == 0) {
+                                    stringResource(R.string.settings_per_app_filter_desc)
+                                } else if (isIncludeMode) {
                                     stringResource(R.string.per_app_filter_include_summary, includedAppsCount)
                                 } else {
                                     stringResource(R.string.per_app_filter_exclude_summary, excludedAppsCount)
