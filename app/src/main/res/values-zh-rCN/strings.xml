@@ -322,7 +322,7 @@
     <string name="debug_export_title">导出日志</string>
     <string name="debug_export_confirm">将应用和驱动日志保存到外部存储?\n\n%1$s\n%2$s</string>
     <string name="debug_export_action">导出</string>
-    <string name="debug_export_done">日志已导出到 %1$s</string>z
+    <string name="debug_export_done">日志已导出到 %1$s</string>
     <string name="debug_export_failed">导出失败</string>
 
     <!-- Debug filters -->
