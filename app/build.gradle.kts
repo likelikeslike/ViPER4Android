@@ -74,6 +74,7 @@ ksp {
 }
 
 dependencies {
+    testImplementation(libs.junit)
     val composeBom = platform(libs.compose.bom)
     implementation(composeBom)
 

@@ -12,8 +12,10 @@ activity-compose = "1.13.0"
 core-ktx = "1.19.0"
 coroutines = "1.11.0"
 okhttp = "5.5.0"
+junit = "4.13.2"
 
 [libraries]
+junit = { group = "junit", name = "junit", version.ref = "junit" }
 compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "compose-bom" }
 compose-ui = { group = "androidx.compose.ui", name = "ui" }
 compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }

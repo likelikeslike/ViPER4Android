@@ -305,6 +305,7 @@ class ViperService : LifecycleService() {
             }
 
             ACTION_STOP -> {
+                stopSessionMonitor()
                 releaseAllSessions()
                 effectRegistry.releaseGlobal()
                 stopForeground(STOP_FOREGROUND_REMOVE)

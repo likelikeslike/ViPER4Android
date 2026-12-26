@@ -16,9 +16,21 @@ class AudioSessionMonitor(
 ) {
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val activePiids = mutableMapOf<Int, SessionInfo>()
+    private val sessionTracker =
+        SessionTracker(
+            schedule = { delay, action ->
+                val runnable = Runnable { action() }
+                mainHandler.postDelayed(runnable, delay)
+                val cancel: () -> Unit = { mainHandler.removeCallbacks(runnable) }
+                cancel
+            },
+            open = onSessionOpen,
+            close = onSessionClose,
+        )
     private var registered = false
     private var pendingResolve = false
+    private var resolveAgain = false
+    private var generation = 0L
 
     private val isSystemPrivileged: Boolean by lazy {
         context.checkSelfPermission("android.permission.MODIFY_AUDIO_ROUTING") ==
@@ -42,107 +54,64 @@ class AudioSessionMonitor(
         FileLogger.i(TAG, "Starting playback monitor")
         audioManager.registerAudioPlaybackCallback(playbackCallback, mainHandler)
         registered = true
-        resolveFromDumpsys()
+        generation++
+        handlePlaybackChange()
     }
 
     fun stop() {
         if (!registered) return
         audioManager.unregisterAudioPlaybackCallback(playbackCallback)
         registered = false
-        synchronized(activePiids) {
-            activePiids.clear()
-        }
+        generation++
+        pendingResolve = false
+        resolveAgain = false
+        sessionTracker.clear()
         FileLogger.i(TAG, "Playback monitor stopped")
     }
 
-    fun getActiveSessions(): Map<Int, String> =
-        synchronized(activePiids) {
-            val result = mutableMapOf<Int, String>()
-            for (info in activePiids.values) {
-                if (info.sessionId > 0) {
-                    result[info.sessionId] = info.packageName
-                }
-            }
-            result
-        }
+    fun getActiveSessions(): Map<Int, String> = sessionTracker.snapshot()
 
     private fun handlePlaybackChange() {
-        if (pendingResolve) return
-        pendingResolve = true
-        Thread {
-            try {
-                resolveFromDumpsys()
-            } finally {
-                pendingResolve = false
-            }
-        }.start()
-    }
-
-    private fun resolveFromDumpsys() {
-        if (!isSystemPrivileged && !RootShell.isRootAvailable()) {
-            FileLogger.w(TAG, "Root not available")
+        if (!registered) return
+        if (pendingResolve) {
+            resolveAgain = true
             return
         }
-
-        val discovered =
-            if (isSystemPrivileged) {
-                queryActivePlayersSys()
-            } else {
-                queryActivePlayers()
-            } ?: return
-
-        mainHandler.post {
-            val sessionsToOpen = mutableListOf<Pair<Int, String>>()
-            val sessionsToClose = mutableListOf<Int>()
-
-            synchronized(activePiids) {
-                val discoveredPiids = discovered.keys
-                val currentPiids = activePiids.keys.toSet()
-
-                val newPiids = discoveredPiids - currentPiids
-                val gonePiids = currentPiids - discoveredPiids
-
-                for (piid in newPiids) {
-                    val info = discovered[piid] ?: continue
-                    if (info.sessionId <= 0) continue
-                    val alreadyTracked = activePiids.values.any { it.sessionId == info.sessionId }
-                    activePiids[piid] = info
-                    if (!alreadyTracked) {
-                        FileLogger.i(
-                            TAG,
-                            "New session piid=$piid session=${info.sessionId} (${info.packageName})",
-                        )
-                        sessionsToOpen.add(info.sessionId to info.packageName)
+        pendingResolve = true
+        val requestGeneration = generation
+        Thread {
+            val discovered =
+                try {
+                    if (!isSystemPrivileged && !RootShell.isRootAvailable()) {
+                        FileLogger.w(TAG, "Root not available")
+                        null
+                    } else if (isSystemPrivileged) {
+                        queryActivePlayersSys()
                     } else {
-                        FileLogger.d(
-                            TAG,
-                            "Additional piid=$piid for existing session=${info.sessionId} (${info.packageName})",
-                        )
+                        queryActivePlayers()
                     }
+                } catch (e: Exception) {
+                    FileLogger.e(TAG, "Playback discovery failed", e)
+                    null
                 }
-
-                for (piid in gonePiids) {
-                    val info = activePiids.remove(piid) ?: continue
-                    if (info.sessionId > 0) {
-                        val stillActive = activePiids.values.any { it.sessionId == info.sessionId }
-                        FileLogger.i(
-                            TAG,
-                            "Piid ended piid=$piid session=${info.sessionId} (${info.packageName}) stillActive=$stillActive",
-                        )
-                        if (!stillActive) {
-                            sessionsToClose.add(info.sessionId)
-                        }
-                    }
+            mainHandler.post {
+                if (!registered || generation != requestGeneration) return@post
+                pendingResolve = false
+                if (resolveAgain) {
+                    // A playback change occurred during discovery. Discard the stale snapshot
+                    // and query again, instead of losing the resume notification.
+                    resolveAgain = false
+                    handlePlaybackChange()
+                } else if (discovered != null) {
+                    val sessions =
+                        discovered.values
+                            .filter { it.sessionId > 0 }
+                            .groupBy { it.sessionId }
+                            .mapValues { (_, players) -> players.firstOrNull { it.packageName.isNotEmpty() }?.packageName.orEmpty() }
+                    sessionTracker.update(sessions)
                 }
             }
-
-            for ((sid, pkg) in sessionsToOpen) {
-                onSessionOpen(sid, pkg)
-            }
-            for (sid in sessionsToClose) {
-                onSessionClose(sid)
-            }
-        }
+        }.start()
     }
 
     private fun queryActivePlayersSys(): Map<Int, SessionInfo>? =
