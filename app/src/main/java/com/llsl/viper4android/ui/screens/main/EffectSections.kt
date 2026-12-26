@@ -1494,6 +1494,7 @@ fun ConvolverSection(
             onDeleteOption = { _, name -> viewModel.deleteKernelFile(name) },
             isOptionDeletable = { _, name -> name != kernelNoneLabel },
         )
+        ConvolverKernelPanel(kernel, state.masterEnable && enabled, viewModel)
         LabeledSlider(
             label = stringResource(R.string.label_convolver_cross_channel),
             value = crossChannel,

@@ -51,14 +51,18 @@ import com.llsl.viper4android.effect.saveEffectPrefs
 import com.llsl.viper4android.effect.serializeEffectPrefs
 import com.llsl.viper4android.service.ViperService
 import com.llsl.viper4android.utils.FileLogger
+import com.llsl.viper4android.utils.KernelFiles
 import com.llsl.viper4android.utils.ReleaseInfo
 import com.llsl.viper4android.utils.UpdateChecker
 import com.llsl.viper4android.utils.UpdateResult
+import com.llsl.viper4android.utils.WavDecoder
 import com.llsl.viper4android.viper.ParamValue
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -137,6 +141,20 @@ class MainViewModel
 
         val kernelFileList: StateFlow<List<String>>
             field: MutableStateFlow<List<String>> = MutableStateFlow(emptyList())
+
+        val convolverDetails: StateFlow<ConvolverDetails>
+            field: MutableStateFlow<ConvolverDetails> = MutableStateFlow(ConvolverDetails())
+
+        val savingKernel: StateFlow<Boolean>
+            field: MutableStateFlow<Boolean> = MutableStateFlow(false)
+
+        private data class KernelMetadata(
+            val length: Long,
+            val modified: Long,
+            val sourceRate: Int?,
+        )
+
+        private val kernelMetadataCache = ConcurrentHashMap<String, KernelMetadata>()
 
         val autoStartEnabled: StateFlow<Boolean>
             field: MutableStateFlow<Boolean> = MutableStateFlow(false)
@@ -430,6 +448,73 @@ class MainViewModel
                 }
             } catch (e: Exception) {
                 FileLogger.e("ViewModel", "Failed to apply kernel: $fileName", e)
+            }
+        }
+
+        /** Runs only while the convolver panel is visible; file decoding and Binder calls stay off the UI thread. */
+        suspend fun refreshConvolverDetails() {
+            val name = uiState.value.convolver.kernelFile
+            if (name.isEmpty()) {
+                convolverDetails.value = ConvolverDetails()
+                return
+            }
+            val service = viperService
+            val file = File(getFilesDir("Kernel"), name)
+            val details =
+                withContext(Dispatchers.IO) {
+                    val length = file.length()
+                    val modified = file.lastModified()
+                    val metadata =
+                        kernelMetadataCache[name]?.takeIf { it.length == length && it.modified == modified }
+                            ?: run {
+                                val rate =
+                                    try {
+                                        WavDecoder.decode(file.readBytes()).sampleRate
+                                    } catch (e: Exception) {
+                                        FileLogger.e("ViewModel", "Cannot read kernel metadata: $name", e)
+                                        null
+                                    }
+                                KernelMetadata(length, modified, rate).also { kernelMetadataCache[name] = it }
+                            }
+                    val runtime = service?.getConvolverRuntimeInfo()
+                    ConvolverDetails(
+                        fileName = name,
+                        sourceRate = metadata.sourceRate,
+                        targetRate = runtime?.targetRate,
+                        loaded = runtime?.loadedKernel?.let { it.fileName == name && it.sourceRate == metadata.sourceRate } == true,
+                        unreadable = metadata.sourceRate == null,
+                    )
+                }
+            if (uiState.value.convolver.kernelFile == name) convolverDetails.value = details
+        }
+
+        fun saveResampledKernel(onResult: (String?) -> Unit) {
+            if (savingKernel.value) return
+            val details = convolverDetails.value
+            if (details.fileName != uiState.value.convolver.kernelFile || !details.canSaveResampled) {
+                onResult(null)
+                return
+            }
+            // Capture the selected file and target at click time, even if playback changes during export.
+            val target = details.targetRate ?: return
+            val source = File(getFilesDir("Kernel"), details.fileName)
+            savingKernel.value = true
+            viewModelScope.launch {
+                try {
+                    val saved =
+                        withContext(Dispatchers.IO) {
+                            KernelFiles.saveResampled(source, target) { ensureActive() }
+                        }
+                    refreshFileLists()
+                    onResult(saved.name)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    FileLogger.e("ViewModel", "Failed to save resampled kernel", e)
+                    onResult(null)
+                } finally {
+                    savingKernel.value = false
+                }
             }
         }
 
@@ -1362,6 +1447,7 @@ class MainViewModel
             val kernelDir = getFilesDir("Kernel")
             kernelFileList.value = kernelDir
                 .listFiles()
+                ?.filter { it.isFile && it.extension.lowercase(Locale.ROOT) in setOf("wav", "irs") }
                 ?.map { it.name }
                 ?.sorted() ?: emptyList()
         }

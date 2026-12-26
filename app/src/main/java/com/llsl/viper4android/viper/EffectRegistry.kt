@@ -3,11 +3,14 @@ package com.llsl.viper4android.viper
 import android.util.SparseArray
 import androidx.core.util.size
 import com.llsl.viper4android.utils.FileLogger
+import java.util.concurrent.atomic.AtomicLong
 
 class EffectRegistry {
     var aidlTypeUuid: Boolean = true
 
     private val lock = Any()
+    private val revision = AtomicLong()
+    val generation: Long get() = revision.get()
     private val sessions = SparseArray<ViperEffect>()
     private val sessionPackages = SparseArray<String>()
     private var globalEffect: ViperEffect? = null
@@ -23,6 +26,7 @@ class EffectRegistry {
                 return null
             }
             globalEffect = effect
+            revision.incrementAndGet()
             FileLogger.i("EffectReg", "Global effect created (aidlType=$aidlTypeUuid)")
         }
         return globalEffect
@@ -46,6 +50,7 @@ class EffectRegistry {
             effect.enabled = true
             sessions.put(sessionId, effect)
             sessionPackages.put(sessionId, packageName)
+            revision.incrementAndGet()
             FileLogger.i("EffectReg", "Opened session $sessionId for $packageName")
             return effect to false
         }
@@ -54,6 +59,7 @@ class EffectRegistry {
     fun closeSession(sessionId: Int) {
         synchronized(lock) {
             val effect = sessions.get(sessionId) ?: return
+            revision.incrementAndGet()
             effect.enabled = false
             effect.release()
             sessions.remove(sessionId)
@@ -96,6 +102,7 @@ class EffectRegistry {
 
     fun releaseAll() {
         synchronized(lock) {
+            if (sessions.size > 0) revision.incrementAndGet()
             for (i in 0 until sessions.size) {
                 val effect = sessions.valueAt(i)
                 effect.enabled = false
@@ -109,6 +116,7 @@ class EffectRegistry {
     fun releaseGlobal() {
         synchronized(lock) {
             globalEffect?.let {
+                revision.incrementAndGet()
                 it.enabled = false
                 it.release()
             }

@@ -360,4 +360,21 @@
     <string name="ds_device_high_end_headphone_v1">高端耳机 (v1)</string>
     <string name="ds_device_common_headphone_v1">普通耳机 (v1)</string>
     <string name="ds_device_common_earphone_v1">普通耳塞 (v1)</string>
+
+    <!-- Convolver kernel details and export -->
+    <string name="kernel_file_rate">文件采样率：%1$s kHz</string>
+    <string name="kernel_file_rate_unknown">文件采样率：—</string>
+    <string name="kernel_target_rate">播放采样率：%1$s kHz</string>
+    <string name="kernel_rate_unknown">播放采样率：不可用</string>
+    <string name="kernel_status_inactive">卷积器未启用</string>
+    <string name="kernel_status_waiting">开始播放以确定目标采样率</string>
+    <string name="kernel_status_preparing">正在准备脉冲响应…</string>
+    <string name="kernel_status_native">无需重采样</string>
+    <string name="kernel_status_resampled">应用已重采样：%1$s → %2$s kHz</string>
+    <string name="kernel_status_unreadable">无法读取此脉冲响应文件</string>
+    <string name="kernel_save_rate_copy">保存 %1$s kHz 副本</string>
+    <string name="kernel_save_copy">保存重采样副本</string>
+    <string name="kernel_saving">正在保存…</string>
+    <string name="kernel_saved">已添加到脉冲响应列表：%1$s</string>
+    <string name="kernel_save_failed">无法保存重采样脉冲响应</string>
 </resources>

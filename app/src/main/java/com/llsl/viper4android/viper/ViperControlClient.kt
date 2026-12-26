@@ -64,7 +64,7 @@ object ViperControlClient {
         return try {
             data.writeInterfaceToken(DESCRIPTOR)
             write(data)
-            binder.transact(code, data, reply, 0)
+            if (!binder.transact(code, data, reply, 0)) return false
             reply.readException()
             true
         } catch (e: Exception) {
@@ -141,7 +141,7 @@ object ViperControlClient {
         val reply = Parcel.obtain()
         return try {
             data.writeInterfaceToken(DESCRIPTOR)
-            binder.transact(TRANSACTION_GET_STATUS, data, reply, 0)
+            if (!binder.transact(TRANSACTION_GET_STATUS, data, reply, 0)) return null
             reply.readException()
             val hasReply = reply.readInt()
             if (hasReply == 0) return null

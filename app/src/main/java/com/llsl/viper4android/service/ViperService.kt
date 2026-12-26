@@ -21,9 +21,10 @@ import com.llsl.viper4android.effect.deserializeEffectPrefs
 import com.llsl.viper4android.effect.loadEffectStateFromPrefs
 import com.llsl.viper4android.effect.serializeEffectPrefs
 import com.llsl.viper4android.utils.FileLogger
-import com.llsl.viper4android.utils.WavDecoder
 import com.llsl.viper4android.viper.AidlTransport
 import com.llsl.viper4android.viper.BulkKind
+import com.llsl.viper4android.viper.ConvolverKernelLoader
+import com.llsl.viper4android.viper.ConvolverRuntimeInfo
 import com.llsl.viper4android.viper.DriverStatus
 import com.llsl.viper4android.viper.EffectRegistry
 import com.llsl.viper4android.viper.HidlTransport
@@ -31,13 +32,16 @@ import com.llsl.viper4android.viper.ParamValue
 import com.llsl.viper4android.viper.ViperParams
 import com.llsl.viper4android.viper.ViperTransport
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.io.File
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import java.util.zip.CRC32
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -97,42 +101,98 @@ class ViperService : LifecycleService() {
     @Volatile
     private var appFilterMode: String = ViperRepository.FILTER_MODE_EXCLUDE
 
-    private data class DecodedKernel(
-        val samples: FloatArray,
-        val rawBytes: ByteArray,
-        val totalFloats: Int,
-        val channelCount: Int,
-        val crc: Int,
+    private data class KernelRequest(
+        val name: String = "",
+        val enabled: Boolean = false,
+        val revision: Long = 0,
+    )
+
+    @Volatile
+    private var kernelRequest = KernelRequest()
+    private val kernelLoader = ConvolverKernelLoader()
+    private val kernelStateLock = Any()
+    private var kernelUploadJob: Job? = null
+
+    @Volatile
+    private var completedKernelRevision = -1L
+
+    // Called on the main thread. A changed selection invalidates any in-flight preparation.
+    private fun requestKernel(
+        name: String,
+        enabled: Boolean,
+        force: Boolean = false,
     ) {
-        override fun equals(other: Any?): Boolean {
-            if (this === other) return true
-            if (javaClass != other?.javaClass) return false
-
-            other as DecodedKernel
-
-            if (totalFloats != other.totalFloats) return false
-            if (channelCount != other.channelCount) return false
-            if (crc != other.crc) return false
-            if (!samples.contentEquals(other.samples)) return false
-            if (!rawBytes.contentEquals(other.rawBytes)) return false
-
-            return true
-        }
-
-        override fun hashCode(): Int {
-            var result = totalFloats
-            result = 31 * result + channelCount
-            result = 31 * result + crc
-            result = 31 * result + samples.contentHashCode()
-            result = 31 * result + rawBytes.contentHashCode()
-            return result
+        synchronized(kernelStateLock) {
+            val previous = kernelRequest
+            if (force || previous.name != name || previous.enabled != enabled) {
+                kernelRequest = KernelRequest(name, enabled, previous.revision + 1)
+                if (!enabled && ::transport.isInitialized) {
+                    transport.set(ViperParams.PARAM_CONVOLVER_ENABLE, ParamValue.Bool(false))
+                    if (name.isEmpty()) {
+                        transport.set(ViperParams.PARAM_CONVOLVER_PREPARE_BUFFER, ParamValue.Ints(intArrayOf(0, 0, 1)))
+                    }
+                }
+            }
         }
     }
 
-    private val decodedKernelCache =
-        object : LinkedHashMap<String, DecodedKernel>(4, 0.75f, true) {
-            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, DecodedKernel>?) = size > 3
-        }
+    private fun refreshConvolverKernel() {
+        val request = kernelRequest
+        if (!request.enabled || request.name.isEmpty() || !masterEnabled || kernelUploadJob?.isActive == true) return
+        if (effectRegistry.liveEffects().isEmpty()) return
+        val generation = effectRegistry.generation
+        kernelUploadJob =
+            lifecycleScope.launch(Dispatchers.IO) {
+                fun isCurrent() = kernelRequest == request && effectRegistry.generation == generation && isActive
+                try {
+                    val status = transport.probeStatus() ?: return@launch
+                    if (status.sampleRate !in 8_000..384_000 || !isCurrent()) return@launch
+                    val file = File(File(getExternalFilesDir(null), "Kernel"), request.name)
+                    val loaded =
+                        kernelLoader.load(
+                            file = file,
+                            targetRate = status.sampleRate,
+                            generation = generation,
+                            force = completedKernelRevision != request.revision,
+                            currentKernelId = status.kernelId,
+                            isCurrent = ::isCurrent,
+                            send = { param, value ->
+                                synchronized(kernelStateLock) {
+                                    if (!isCurrent() ||
+                                        (
+                                            param == ViperParams.PARAM_CONVOLVER_ENABLE && value == ParamValue.Bool(true) &&
+                                                transport.probeStatus()?.sampleRate != status.sampleRate
+                                        )
+                                    ) {
+                                        false
+                                    } else {
+                                        transport.set(param, value)
+                                    }
+                                }
+                            },
+                            checkCancelled = {
+                                ensureActive()
+                                if (!isCurrent()) throw CancellationException("Kernel request superseded")
+                            },
+                        )
+                    // A route can change during decoding/upload. Do not enable a kernel prepared
+                    // for the previous rate; the next refresh prepares the new rate from the original IR.
+                    if (isCurrent() && transport.probeStatus()?.sampleRate == status.sampleRate) {
+                        completedKernelRevision = request.revision
+                        if (loaded) {
+                            FileLogger.i(
+                                "Service",
+                                "Kernel loaded: ${request.name} targetRate=${status.sampleRate} generation=$generation",
+                            )
+                        }
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    FileLogger.e("Service", "Kernel preparation/upload failed: ${request.name}", e)
+                }
+            }
+    }
 
     private var bootMasterEnabled: Boolean = false
     private val masterEnabled: Boolean
@@ -167,6 +227,12 @@ class ViperService : LifecycleService() {
                 }
             }
             startAudioOutputMonitor()
+            // The control protocol has no rate-change callback. Poll only while an enabled
+            // convolver has a live effect, including when the UI/status dialog is closed.
+            while (isActive) {
+                delay(500)
+                refreshConvolverKernel()
+            }
         }
     }
 
@@ -210,20 +276,21 @@ class ViperService : LifecycleService() {
         state: EffectState,
         masterOn: Boolean,
     ) {
+        requestKernel(state.convolver.kernelFile, masterOn && state.convolver.enable)
         if (!masterOn) {
             stopSessionMonitor()
             releaseAllSessions()
             effectRegistry.releaseGlobal()
             return
         }
-        val newGlobalEffect = globalMode && effectRegistry.globalEffect() == null
+        val generation = effectRegistry.generation
         if (globalMode) {
-            if (newGlobalEffect) initGlobalEffect()
+            if (effectRegistry.globalEffect() == null) initGlobalEffect()
         } else {
             if (sessionMonitor == null) startSessionMonitor()
         }
         effectRegistry.liveEffects().forEach { it.enabled = true }
-        transport.pushFullState(state, forceBulk = newGlobalEffect)
+        transport.pushFullState(state, forceBulk = effectRegistry.generation != generation)
     }
 
     private var currentServiceDeviceId: String = ""
@@ -289,6 +356,7 @@ class ViperService : LifecycleService() {
         if (!masterEnabled) return
         val state = currentDeviceState()
         lastUiState = state
+        requestKernel(state.convolver.kernelFile, state.convolver.enable)
         transport.pushFullState(state, forceBulk = true)
     }
 
@@ -305,6 +373,7 @@ class ViperService : LifecycleService() {
             }
 
             ACTION_STOP -> {
+                requestKernel("", false)
                 stopSessionMonitor()
                 releaseAllSessions()
                 effectRegistry.releaseGlobal()
@@ -328,6 +397,8 @@ class ViperService : LifecycleService() {
     }
 
     override fun onDestroy() {
+        requestKernel("", false)
+        kernelUploadJob?.cancel()
         stopSessionMonitor()
         audioOutputDetector?.stop()
         audioOutputDetector = null
@@ -435,7 +506,13 @@ class ViperService : LifecycleService() {
     fun setParam(
         param: Int,
         value: ParamValue,
-    ) = transport.set(param, value)
+    ) {
+        if (param == ViperParams.PARAM_CONVOLVER_ENABLE && value is ParamValue.Bool) {
+            lifecycleScope.launch { requestKernel(kernelRequest.name, value.v) }
+            return
+        }
+        transport.set(param, value)
+    }
 
     fun dispatchFullState(state: EffectState) {
         lastUiState = state
@@ -491,71 +568,9 @@ class ViperService : LifecycleService() {
         fileName: String,
         force: Boolean = false,
     ) {
-        if (!transport.shouldStream(BulkKind.CONVOLVER, fileName, force)) return
-        val sendInts: (Int, Int, Int, Int) -> Unit =
-            { p, a, b, c -> transport.set(p, ParamValue.Ints(intArrayOf(a, b, c))) }
-        val sendFloats: (Int, FloatArray) -> Unit =
-            { p, v -> transport.set(p, ParamValue.Floats(v)) }
-        if (fileName.isEmpty()) {
-            sendInts(ViperParams.PARAM_CONVOLVER_PREPARE_BUFFER, 0, 0, 1)
-            return
-        }
-        val src = File(File(getExternalFilesDir(null), "Kernel"), fileName)
-        if (!src.exists()) {
-            FileLogger.w("Service", "Kernel file missing: $fileName")
-            return
-        }
-
-        try {
-            val decoded = decodedKernelCache[src.absolutePath]
-            val samples: FloatArray
-            val rawBytes: ByteArray
-            val totalFloats: Int
-            val channelCount: Int
-            val crc: Int
-            if (decoded != null) {
-                samples = decoded.samples
-                totalFloats = decoded.totalFloats
-                channelCount = decoded.channelCount
-                crc = decoded.crc
-            } else {
-                val d = WavDecoder.decode(src.readBytes())
-                samples = d.samples
-                totalFloats = d.samples.size
-                channelCount = d.channels
-                FileLogger.i("Service", "Kernel decoded: $fileName samples=$totalFloats ch=$channelCount")
-                rawBytes =
-                    ByteBuffer
-                        .allocate(totalFloats * 4)
-                        .order(ByteOrder.LITTLE_ENDIAN)
-                        .also { for (f in samples) it.putFloat(f) }
-                        .array()
-                crc = CRC32().apply { update(rawBytes) }.value.toInt()
-                decodedKernelCache[src.absolutePath] =
-                    DecodedKernel(samples, rawBytes, totalFloats, channelCount, crc)
-            }
-
-            sendInts(ViperParams.PARAM_CONVOLVER_PREPARE_BUFFER, totalFloats, channelCount, 0)
-
-            val maxFloatsPerChunk = 2046
-            var offset = 0
-            var chunkIndex = 0
-            while (offset < totalFloats) {
-                val floatsInChunk = minOf(totalFloats - offset, maxFloatsPerChunk)
-                sendFloats(
-                    ViperParams.PARAM_CONVOLVER_SET_BUFFER,
-                    samples.copyOfRange(offset, offset + floatsInChunk),
-                )
-                offset += floatsInChunk
-                chunkIndex++
-            }
-
-            val kernelId = fileName.hashCode()
-            sendInts(ViperParams.PARAM_CONVOLVER_COMMIT_BUFFER, totalFloats, crc, kernelId)
-            FileLogger.i("Service", "Kernel streamed: $fileName chunks=$chunkIndex crc=0x${crc.toUInt().toString(16)}")
-            transport.markStreamed(BulkKind.CONVOLVER, fileName)
-        } catch (e: Exception) {
-            FileLogger.e("Service", "Failed to stream kernel: $fileName", e)
+        lifecycleScope.launch {
+            requestKernel(fileName, fileName.isNotEmpty() && kernelRequest.enabled, force)
+            refreshConvolverKernel()
         }
     }
 
@@ -588,6 +603,20 @@ class ViperService : LifecycleService() {
     }
 
     fun probeDriverStatus(): DriverStatus? = transport.probeStatus()
+
+    /** Called off the main thread by the expanded convolver panel. No stale idle/default rate. */
+    fun getConvolverRuntimeInfo(): ConvolverRuntimeInfo {
+        if (!::transport.isInitialized || effectRegistry.liveEffects().isEmpty()) return ConvolverRuntimeInfo()
+        val generation = effectRegistry.generation
+        val status = transport.probeStatus() ?: return ConvolverRuntimeInfo()
+        if (generation != effectRegistry.generation || status.sampleRate !in 8_000..384_000) return ConvolverRuntimeInfo()
+        val loaded =
+            kernelLoader.loadedKernel?.takeIf {
+                kernelRequest.enabled && it.fileName == kernelRequest.name && it.generation == generation &&
+                    it.targetRate == status.sampleRate && it.kernelId == status.kernelId
+            }
+        return ConvolverRuntimeInfo(status.sampleRate, loaded)
+    }
 
     fun setGlobalMode(enabled: Boolean) {
         globalMode = enabled

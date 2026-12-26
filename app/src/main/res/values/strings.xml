@@ -360,4 +360,21 @@
     <string name="ds_device_high_end_headphone_v1">High-End Headphone (v1)</string>
     <string name="ds_device_common_headphone_v1">Common Headphone (v1)</string>
     <string name="ds_device_common_earphone_v1">Common Earphone (v1)</string>
+
+    <!-- Convolver kernel details and export -->
+    <string name="kernel_file_rate">File rate: %1$s kHz</string>
+    <string name="kernel_file_rate_unknown">File rate: —</string>
+    <string name="kernel_target_rate">Playback rate: %1$s kHz</string>
+    <string name="kernel_rate_unknown">Playback rate: unavailable</string>
+    <string name="kernel_status_inactive">Convolver is inactive</string>
+    <string name="kernel_status_waiting">Start playback to determine the target rate</string>
+    <string name="kernel_status_preparing">Preparing kernel…</string>
+    <string name="kernel_status_native">No resampling needed</string>
+    <string name="kernel_status_resampled">Resampled by app: %1$s → %2$s kHz</string>
+    <string name="kernel_status_unreadable">Cannot read this kernel file</string>
+    <string name="kernel_save_rate_copy">Save %1$s kHz copy</string>
+    <string name="kernel_save_copy">Save resampled copy</string>
+    <string name="kernel_saving">Saving…</string>
+    <string name="kernel_saved">Saved to kernel list: %1$s</string>
+    <string name="kernel_save_failed">Could not save the resampled kernel</string>
 </resources>

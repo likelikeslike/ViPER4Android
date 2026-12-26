@@ -90,6 +90,7 @@ object WavDecoder {
 
         if (formatCode == -1) throw IllegalArgumentException("WAV missing fmt chunk")
         if (dataOffset == -1) throw IllegalArgumentException("WAV missing data chunk")
+        require(sampleRate in 8_000..384_000) { "Unsupported WAV sample rate: $sampleRate" }
         if (channels !in 1..2) {
             throw IllegalArgumentException("Unsupported channel count: $channels (expected 1 or 2)")
         }
@@ -110,6 +111,7 @@ object WavDecoder {
         }
 
         val bytesPerSample = bitsPerSample / 8
+        require(dataSize % (bytesPerSample * channels) == 0) { "WAV data contains an incomplete frame" }
         val totalSamples = dataSize / bytesPerSample
         val frameCount = totalSamples / channels
         if (frameCount <= 0) {

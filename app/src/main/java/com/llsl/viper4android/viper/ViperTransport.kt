@@ -112,7 +112,7 @@ interface ViperTransport {
     fun set(
         param: Int,
         value: ParamValue,
-    )
+    ): Boolean
 
     fun pushFullState(
         state: EffectState,
@@ -141,7 +141,7 @@ class AidlTransport : ViperTransport {
     override fun set(
         param: Int,
         value: ParamValue,
-    ) {
+    ): Boolean =
         when (value) {
             is ParamValue.Bool -> {
                 if (value.index != -1) {
@@ -172,6 +172,7 @@ class AidlTransport : ViperTransport {
                     ViperControlClient.dispatchParam(param, value.v[0], value.v[1], value.v[2])
                 } else {
                     FileLogger.w("AidlTransport", "Dropping Ints param $param: size ${value.v.size} != 3")
+                    false
                 }
             }
 
@@ -183,7 +184,6 @@ class AidlTransport : ViperTransport {
                 ViperControlClient.dispatchParam(param, value.v)
             }
         }
-    }
 
     override fun pushFullState(
         state: EffectState,
@@ -235,8 +235,9 @@ class HidlTransport(
     override fun set(
         param: Int,
         value: ParamValue,
-    ) {
-        effects().forEach { it.setParameter(param, value) }
+    ): Boolean {
+        val results = effects().map { it.setParameter(param, value) }
+        return results.isNotEmpty() && results.all { it }
     }
 
     override fun pushFullState(
