@@ -155,6 +155,24 @@ class MasterLimiterEffect : EffectGroupBuilder("masterLimiter") {
             { copy(out = out.copy(channelPan = it)) },
             range = -1.0f..1.0f,
         )
+    val leftGain =
+        float(
+            ViperParams.PARAM_MASTER_LIMITER_LEFT_GAIN,
+            "leftGain",
+            1.0f,
+            { it.out.leftGain },
+            { copy(out = out.copy(leftGain = it)) },
+            range = 0.01f..2.0f,
+        )
+    val rightGain =
+        float(
+            ViperParams.PARAM_MASTER_LIMITER_RIGHT_GAIN,
+            "rightGain",
+            1.0f,
+            { it.out.rightGain },
+            { copy(out = out.copy(rightGain = it)) },
+            range = 0.01f..2.0f,
+        )
 }
 
 class PlaybackGainControlEffect : EffectGroupBuilder("playbackGainControl") {

@@ -10,37 +10,39 @@ package com.llsl.viper4android.viper
 
 object ViperParamsLayout {
     // Root struct: viper::ViPERParams
-    const val SIZE: Int = 1156
+    const val SIZE: Int = 1164
     const val MASTER_LIMITER: Int = 0
-    const val PLAYBACK_GAIN_CONTROL: Int = 12
-    const val LUFS: Int = 28
-    const val FET_COMPRESSOR: Int = 44
-    const val BASS: Int = 112
-    const val BASS_MONO: Int = 132
-    const val PSYCHOACOUSTIC_BASS: Int = 152
-    const val SPECTRUM_EXTENSION: Int = 172
-    const val EQUALIZER: Int = 184
-    const val CONVOLVER: Int = 316
-    const val DDC: Int = 324
-    const val FIELD_SURROUND: Int = 328
-    const val DIFF_SURROUND: Int = 344
-    const val STEREO_IMAGER: Int = 364
-    const val HEADPHONE_SURROUND: Int = 388
-    const val REVERB: Int = 396
-    const val DYNAMIC_SYSTEM: Int = 420
-    const val CLARITY: Int = 452
-    const val CURE: Int = 464
-    const val TUBE_SIMULATOR: Int = 472
-    const val ANALOG_X: Int = 488
-    const val SPEAKER_CORRECTION: Int = 496
-    const val MULTIBAND_COMPRESSOR: Int = 500
-    const val DYNAMIC_EQ: Int = 868
+    const val PLAYBACK_GAIN_CONTROL: Int = 20
+    const val LUFS: Int = 36
+    const val FET_COMPRESSOR: Int = 52
+    const val BASS: Int = 120
+    const val BASS_MONO: Int = 140
+    const val PSYCHOACOUSTIC_BASS: Int = 160
+    const val SPECTRUM_EXTENSION: Int = 180
+    const val EQUALIZER: Int = 192
+    const val CONVOLVER: Int = 324
+    const val DDC: Int = 332
+    const val FIELD_SURROUND: Int = 336
+    const val DIFF_SURROUND: Int = 352
+    const val STEREO_IMAGER: Int = 372
+    const val HEADPHONE_SURROUND: Int = 396
+    const val REVERB: Int = 404
+    const val DYNAMIC_SYSTEM: Int = 428
+    const val CLARITY: Int = 460
+    const val CURE: Int = 472
+    const val TUBE_SIMULATOR: Int = 480
+    const val ANALOG_X: Int = 496
+    const val SPEAKER_CORRECTION: Int = 504
+    const val MULTIBAND_COMPRESSOR: Int = 508
+    const val DYNAMIC_EQ: Int = 876
 
     object MasterLimiter {
-        const val SIZE: Int = 12
+        const val SIZE: Int = 20
         const val THRESHOLD: Int = 0
         const val OUTPUT_VOLUME: Int = 4
         const val CHANNEL_PAN: Int = 8
+        const val LEFT_GAIN: Int = 12
+        const val RIGHT_GAIN: Int = 16
     }
 
     object PlaybackGainControl {

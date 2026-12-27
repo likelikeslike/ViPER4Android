@@ -152,6 +152,8 @@ object ViperParamsSerializer {
         buf.putFloat(base + l.THRESHOLD, s.limiter)
         buf.putFloat(base + l.OUTPUT_VOLUME, s.volume)
         buf.putFloat(base + l.CHANNEL_PAN, s.channelPan)
+        buf.putFloat(base + l.LEFT_GAIN, s.leftGain)
+        buf.putFloat(base + l.RIGHT_GAIN, s.rightGain)
     }
 
     private fun writePlaybackGainControl(

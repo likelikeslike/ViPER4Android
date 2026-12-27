@@ -253,24 +253,31 @@ class MainViewModel
             pref: EffectPref<T>,
             value: T,
         ) {
-            uiState.update { pref.set(it, value) }
+            val appliedValue =
+                if (pref is FloatPref && value is Float) {
+                    @Suppress("UNCHECKED_CAST")
+                    pref.clamp(value) as T
+                } else {
+                    value
+                }
+            uiState.update { pref.set(it, appliedValue) }
             if (pref.paramId != -1 && uiState.value.masterEnable && shouldDispatch(pref)) {
                 when (pref) {
                     is BoolPref -> {
-                        viperService?.setParam(pref.paramId, ParamValue.Bool(value as Boolean))
+                        viperService?.setParam(pref.paramId, ParamValue.Bool(appliedValue as Boolean))
                     }
 
                     is IntPref -> {
-                        viperService?.setParam(pref.paramId, ParamValue.IntV(value as Int))
+                        viperService?.setParam(pref.paramId, ParamValue.IntV(appliedValue as Int))
                     }
 
                     is FloatPref -> {
-                        viperService?.setParam(pref.paramId, ParamValue.FloatV(value as Float))
+                        viperService?.setParam(pref.paramId, ParamValue.FloatV(appliedValue as Float))
                     }
 
                     is DoubleListPref -> {
                         @Suppress("UNCHECKED_CAST")
-                        viperService?.setParam(pref.paramId, ParamValue.Floats(pref.toFloatArray(value as List<Double>)))
+                        viperService?.setParam(pref.paramId, ParamValue.Floats(pref.toFloatArray(appliedValue as List<Double>)))
                     }
 
                     else -> {}
@@ -280,7 +287,7 @@ class MainViewModel
             persistJobs[pref.prefKey] =
                 viewModelScope.launch(Dispatchers.IO) {
                     delay(PERSIST_DEBOUNCE_MS.milliseconds)
-                    persistPref(pref, value)
+                    persistPref(pref, appliedValue)
                 }
         }
 

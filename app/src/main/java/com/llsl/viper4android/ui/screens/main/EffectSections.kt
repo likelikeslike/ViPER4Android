@@ -277,7 +277,7 @@ fun MasterLimiterRows(
         descriptionRes = R.string.effect_desc_master_limiter,
         icon = Icons.Default.Tune,
         hasEnableSwitch = false,
-        initiallyExpanded = true,
+        initiallyExpanded = false,
     ) {
         LabeledSlider(
             label = stringResource(R.string.label_output_volume),
@@ -308,6 +308,31 @@ fun MasterLimiterRows(
                     onCommit = { viewModel.applyPref(Effects.masterLimiter.channelPan, it.toFloat().coerceIn(-1.0f, 1.0f)) },
                 ),
         )
+        val gains =
+            listOf(
+                R.string.label_left_channel_gain to Effects.masterLimiter.leftGain,
+                R.string.label_right_channel_gain to Effects.masterLimiter.rightGain,
+            )
+        for ((labelRes, pref) in gains) {
+            val gain = pref.get(state)
+            val gainDb = scaleToDb(gain)
+            val range = 0.01f..2.0f
+            LabeledSlider(
+                label = stringResource(labelRes),
+                value = gain,
+                onValueChange = { viewModel.applyPref(pref, it) },
+                valueRange = range,
+                valueLabel = String.format(Locale.US, "%.1f dB", gainDb),
+                edit =
+                    SliderEdit(
+                        displayValue = gainDb,
+                        displayRange = scaleToDb(range.start)..scaleToDb(range.endInclusive),
+                        decimals = 1,
+                        unit = "dB",
+                        onCommit = { viewModel.applyPref(pref, pref.clamp(dbToScale(it))) },
+                    ),
+            )
+        }
         LabeledSlider(
             label = stringResource(R.string.label_output_limiter),
             value = limiter,

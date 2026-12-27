@@ -7,6 +7,8 @@ data class OutputState(
     val volume: Float = 1.0f,
     val channelPan: Float = 0.0f,
     val limiter: Float = 1.0f,
+    val leftGain: Float = 1.0f,
+    val rightGain: Float = 1.0f,
 )
 
 data class PlaybackGainControlState(

@@ -707,7 +707,11 @@ private fun EffectList(
                 transitionSpec = { fadeIn(tween(140)) togetherWith fadeOut(tween(100)) },
                 label = "masterLimiterEditMode",
             ) { editMode ->
-                if (editMode) MasterLimiterEditHeader() else key(editSessionVersion) { MasterLimiterRows(state, viewModel) }
+                if (editMode) {
+                    MasterLimiterEditHeader()
+                } else {
+                    key(editSessionVersion) { MasterLimiterRows(state, viewModel) }
+                }
             }
         }
         items(visibleCards, key = EffectCardItem::id) { card ->

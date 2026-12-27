@@ -44,6 +44,8 @@
     <string name="section_master_limiter">主控制器</string>
     <string name="label_output_volume">输出增益</string>
     <string name="label_output_pan">音量平衡</string>
+    <string name="label_left_channel_gain">Left Channel Gain</string>
+    <string name="label_right_channel_gain">Right Channel Gain</string>
     <string name="label_output_limiter">阈值限制</string>
 
     <!-- AGC -->
